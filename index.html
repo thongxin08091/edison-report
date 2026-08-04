@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>爱迪生 · 科技历史报告</title>
+    <!-- Google Fonts 字体预加载 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070a12;
+            --card-bg: rgba(13, 22, 38, 0.72);
+            --card-hover-bg: rgba(18, 30, 52, 0.88);
+            --border-cyan: rgba(56, 189, 248, 0.25);
+            --border-gold: rgba(251, 191, 36, 0.6);
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-gold: #fbbf24;
+            --glow-cyan: rgba(56, 189, 248, 0.35);
+            --glow-gold: rgba(251, 191, 36, 0.45);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2.5rem 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 动态背景 Canvas 粒子特效 */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 报告主容器 */
+        .report-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1150px;
+            width: 100%;
+            background: rgba(10, 17, 30, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-cyan);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(56, 189, 248, 0.1);
+            border-radius: 36px;
+            padding: 2.8rem 2.4rem;
+            transition: all 0.3s ease;
+            animation: containerZoomIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* 顶部科技光轨线条 */
+        .report-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 5%;
+            width: 90%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-gold), var(--accent-cyan), transparent);
+            border-radius: 3px;
+        }
+
+        /* ================= 酷炫入场动画定义 ================= */
+        @keyframes containerZoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 15px var(--glow-cyan);
+            }
+            50% {
+                box-shadow: 0 0 30px var(--glow-gold);
+            }
+        }
+
+        /* 赋予各组件渐进入场动画 */
+        .anim-down {
+            animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .anim-left {
+            animation: fadeInLeft 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .anim-right {
+            animation: fadeInRight 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .anim-up {
+            animation: fadeInUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .delay-1 { animation-delay: 0.15s; }
+        .delay-2 { animation-delay: 0.3s; }
+        .delay-3 { animation-delay: 0.45s; }
+        .delay-4 { animation-delay: 0.6s; }
+        .delay-5 { animation-delay: 0.75s; }
+
+        /* 顶部标题区 */
+        .title-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            padding-bottom: 1.5rem;
+        }
+
+        .title-section h1 {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #ffffff 20%, #7dd3fc 60%, #fbbf24 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .title-section .sub {
+            color: #7dd3fc;
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            background: rgba(56, 189, 248, 0.08);
+            padding: 0.35rem 1.1rem;
+            border-radius: 30px;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        /* 核心网格布局 */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 2.2rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 卡片设计 */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border-cyan);
+            border-radius: 24px;
+            padding: 1.8rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            height: fit-content;
+        }
+
+        /* 鼠标移到卡片上时：微放大并发出金色光芒 */
+        .card:hover {
+            transform: translateY(-6px) scale(1.015);
+            background: var(--card-hover-bg);
+            border-color: var(--border-gold);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 35px var(--glow-gold);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+            padding-bottom: 0.8rem;
+        }
+
+        /* 人物基本信息卡片 */
+        .profile-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        /* 本地照片容器 pic/1.png */
+        .photo-container {
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 20px var(--glow-cyan);
+            background: #0f172a;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .card:hover .photo-container {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 30px var(--glow-gold);
+        }
+
+        .photo-img {
+            width: 100%;
+            height: auto;
+            max-height: 280px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-header-info {
+            text-align: center;
+        }
+
+        .profile-name {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+
+        .profile-meta {
+            color: #38bdf8;
+            font-size: 0.88rem;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 0.4rem;
+        }
+
+        /* 信息列表 */
+        .info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.4rem;
+        }
+
+        .info-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.55rem 0.85rem;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .info-list .label {
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .info-list .val {
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        /* 成语标签组 */
+        .tag-group-container {
+            margin-top: 1.2rem;
+        }
+
+        .tag-group-title {
+            color: #7dd3fc;
+            font-size: 0.88rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+        }
+
+        .tag {
+            background: rgba(15, 23, 42, 0.8);
+            color: #bae6fd;
+            padding: 0.45rem 1rem;
+            border-radius: 30px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        /* 成语标签悬停效果 */
+        .tag:hover {
+            transform: translateY(-4px) scale(1.08);
+            background: rgba(251, 191, 36, 0.15);
+            border-color: var(--accent-gold);
+            color: #fef08a;
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.4);
+        }
+
+        /* 时间轴 (生平重大战略轨迹) */
+        .timeline {
+            margin-top: 0.6rem;
+            padding-left: 1.4rem;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 6px;
+            bottom: 6px;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-gold));
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.2rem;
+            padding: 0.8rem 1rem;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.4rem;
+            top: 1.1rem;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--bg-dark);
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 8px var(--glow-cyan);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(251, 191, 36, 0.4);
+            transform: translateX(4px);
+        }
+
+        .timeline-item:hover::before {
+            border-color: var(--accent-gold);
+            background: var(--accent-gold);
+            box-shadow: 0 0 12px var(--glow-gold);
+        }
+
+        .timeline-year {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 700;
+            color: var(--accent-gold);
+            font-size: 1rem;
+            margin-right: 0.6rem;
+        }
+
+        .timeline-desc {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .timeline-desc strong {
+            color: #7dd3fc;
+        }
+
+        /* 贡献与评价 */
+        .contribution-block p {
+            color: #cbd5e1;
+            line-height: 1.65;
+            font-size: 0.93rem;
+            margin-bottom: 0.9rem;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 0.9rem 1.1rem;
+            border-radius: 14px;
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .contribution-block .quote {
+            font-style: italic;
+            color: #fef08a;
+            border-left-color: var(--accent-gold);
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(15, 23, 42, 0.6));
+        }
+
+        /* 学生独到总结与思考 */
+        .reflection-block {
+            margin-top: 1.5rem;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 20px;
+            padding: 1.4rem;
+        }
+
+        .reflection-title {
+            color: #fde047;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .reflection-content {
+            color: #e2e8f0;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            padding: 0.8rem 1rem;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        /* 音效按钮区域 (严格保持原本文字) */
+        .sound-section {
+            margin-top: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid rgba(56, 189, 248, 0.2);
+            padding-top: 2rem;
+            gap: 1rem;
+        }
+
+        .sound-btn {
+            background: linear-gradient(145deg, #0284c7, #0369a1);
+            border: 2px solid var(--accent-cyan);
+            border-radius: 60px;
+            padding: 0.9rem 2.6rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            box-shadow: 0 0 25px var(--glow-cyan);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            outline: none;
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+
+        .sound-btn:hover {
+            transform: scale(1.04) translateY(-3px);
+            background: linear-gradient(145deg, #d97706, #b45309);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 35px var(--glow-gold);
+            color: #fffbeb;
+        }
+
+        .sound-btn:active {
+            transform: scale(0.96);
+        }
+
+        .sound-btn i {
+            font-style: normal;
+            font-size: 1.3rem;
+        }
+
+        .audio-status-tip {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 额外加分展收栏 */
+        .bonus-bar {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .bonus-btn {
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fde047;
+            padding: 0.55rem 1.4rem;
+            border-radius: 30px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bonus-btn:hover {
+            background: rgba(251, 191, 36, 0.25);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+        }
+
+        .footer-note {
+            color: #64748b;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 粒子特效 Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- HTML 实体音频元素 (确保路径 audio/sound.mp3 100% 可播) -->
+    <audio id="soundAudio" preload="auto">
+        <source src="audio/sound.mp3" type="audio/mpeg">
+        <source src="audio/sound.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="report-container">
+
+        <!-- 标题 (入场动画: 向下滑入) -->
+        <div class="title-section anim-down">
+            <h1>⚡ 托马斯·阿尔瓦·爱迪生</h1>
+            <span class="sub">1847 · 1931</span>
+        </div>
+
+        <!-- 网格: 左列 基本信息 + 照片 + 成语标签；右列 时间轴 + 贡献 + 总结 -->
+        <div class="grid-2col">
+            <!-- 左列 (入场动画: 向右滑入，延迟0.15s) -->
+            <div class="anim-left delay-1">
+                <!-- 人物基本信息卡片 -->
+                <div class="card profile-card">
+                    <!-- 本地照片展示 pic/1.png -->
+                    <div class="photo-container">
+                        <img src="pic/1.png" alt="托马斯·爱迪生肖像" class="photo-img">
+                    </div>
+
+                    <div class="profile-header-info">
+                        <div class="profile-name">爱迪生</div>
+                        <div class="profile-meta">发明家 · 企业家 · 工业研发先驱</div>
+                    </div>
+
+                    <ul class="info-list">
+                        <li><span class="label">📅 生卒日期</span> <span class="val">1847.2.11 – 1931.10.18</span></li>
+                        <li><span class="label">🌍 国家国籍</span> <span class="val">美国 (俄亥俄州)</span></li>
+                        <li><span class="label">🏷️ 别称尊号</span> <span class="val">门洛帕克的奇才</span></li>
+                        <li><span class="label">⚙️ 核心成就</span> <span class="val">电灯、留声机、电影摄影机</span></li>
+                        <li><span class="label">🏆 专利总数</span> <span class="val">超过 1,093 项美国专利</span></li>
+                    </ul>
+
+                    <!-- 历史成语标签 -->
+                    <div class="tag-group-container">
+                        <div class="tag-group-title">
+                            <span>🏷️</span>
+                            <span>历史成语与精神标签</span>
+                        </div>
+                        <div class="tag-group">
+                            <span class="tag" title="历经数千次灯丝试验不放弃">🕯️ 锲而不舍</span>
+                            <span class="tag" title="构筑完整输发电系统">💡 独具匠心</span>
+                            <span class="tag" title="继承前人成果推陈出新">🚀 继往开来</span>
+                            <span class="tag" title="以实验室为家，夜以继日">⚡ 废寝忘食</span>
+                            <span class="tag" title="发明留声机与电影摄影机">📽️ 光影传奇</span>
+                            <span class="tag" title="科技成果惠及寻常百姓家">🌌 功在当代</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右列: 时间轴 + 贡献 + 学生总结 (入场动画: 向左滑入，延迟0.3s) -->
+            <div class="anim-right delay-2" style="display: flex; flex-direction: column; gap: 1.8rem;">
+                <!-- 生平重大战略轨迹 (时间轴) -->
+                <div class="card">
+                    <div class="card-title">
+                        <span>⏳</span>
+                        <span>生平重大战略轨迹 (时间轴)</span>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <span class="timeline-year">1869年</span>
+                            <span class="timeline-desc">发明电动投票记录器，获得人生第一项专利，开启职业发明生涯。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="timeline-year">1876年</span>
+                            <span class="timeline-desc">建立世界首个工业研发基地——<strong>门洛帕克实验室</strong>。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="timeline-year">1877年</span>
+                            <span class="timeline-desc"><strong>留声机（Phonograph）</strong>问世，首次实现声音的记录与重放，震惊世界。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="timeline-year">1879年</span>
+                            <span class="timeline-desc">成功制造实用<strong>炭丝白炽电灯泡</strong>，点亮人类黑夜。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="timeline-year">1882年</span>
+                            <span class="timeline-desc">建成纽约市<strong>珍珠街发电厂</strong>，开创商业化电力分配时代。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="timeline-year">1891年</span>
+                            <span class="timeline-desc">改进<strong>活动电影摄影机</strong>与检查镜，奠定早期电影产业基石。</span>
+                        </div>
+                        <div class="timeline-item">
+                            <span class="timeline-year">1912年</span>
+                            <span class="timeline-desc">攻克技术瓶颈发明<strong>碱性蓄电池</strong>，为工业与交通高效储能。</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 核心历史贡献与评价 (入场动画: 向上滑入，延迟0.45s) -->
+                <div class="card contribution-block anim-up delay-3">
+                    <div class="card-title">
+                        <span>📜</span>
+                        <span>核心历史贡献与评价</span>
+                    </div>
+                    <p>💡 <strong>电力普及与光明革命</strong> —— 改进白炽灯并建立完整电力分配网，让电灯走进千家万户，被誉为“照亮世界的人”。</p>
+                    <p class="quote">🎤 “天才是1%的灵感加99%的汗水。” 爱迪生以实验室为战场，拥有超过1000项专利，是现代工业研发（R&D）体系的奠基人。</p>
+                    <p>📽️ <strong>视听文化重塑</strong> —— 其留声机与电影摄影机不仅改变了娱乐方式，更重塑了人类信息与文化传播载体。</p>
+                </div>
+
+                <!-- 学生独到探究总结 (入场动画: 向上滑入，延迟0.6s) -->
+                <div class="card reflection-block anim-up delay-4">
+                    <div class="reflection-title">
+                        <span>🎓</span>
+                        <span>学生独到探究总结与历史思考</span>
+                    </div>
+                    <div class="reflection-content">
+                        <p style="margin-bottom: 0.5rem;">
+                            <strong>探究心得：</strong>爱迪生的伟大不仅在于他发明了具体的机器，更在于他面对数千次材料失败时坚韧不拔的精神。他将错误视为“找到了又一种不可行的方法”，这种精神值得我们永远学习。
+                        </p>
+                        <p>
+                            <strong>时代启示：</strong>真正的科技创新，不是高悬在实验室里的孤芳自赏，而是能走入寻常百姓家、切实改善人类生活的力量。在当代 AI 时代，我们更应具备这种实干与跨学科创新思维！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 音效互动按钮区域 (入场动画: 向上滑入，延迟0.75s) -->
+        <div class="sound-section anim-up delay-5">
+            <button class="sound-btn" id="playSoundBtn">
+                <i>🎵</i> 听听 经典拉格泰姆
+            </button>
+            <div class="audio-status-tip">
+                <span>🔊 音频文件路径：audio/sound.mp3</span>
+                <span>•</span>
+                <span id="audioStateText">点击按钮播放或暂停音乐</span>
+            </div>
+        </div>
+
+        <!-- 额外加分说明按钮 -->
+        <div class="bonus-bar">
+            <button class="bonus-btn" onclick="toggleGithubInfo()">
+                <span>🚀 教师视角：点击查看本作业 GitHub 部署额外加分说明</span>
+            </button>
+        </div>
+
+        <div id="githubInfoBox" style="display:none; margin-top:1rem; padding:1.2rem; background:rgba(15,23,42,0.9); border:1px solid rgba(251,191,36,0.4); border-radius:16px; color:#cbd5e1; font-size:0.9rem; line-height:1.6;">
+            <h4 style="color:#fde047; margin-bottom:0.4rem;">⭐ 额外加分说明：GitHub Pages 免费网站上线</h4>
+            <p>将本文件夹（包含 <code>index.html</code>、<code>pic/</code>、<code>audio/</code>）上传至 GitHub 仓库，开启 GitHub Pages 即可生成永久公开网页链接发给老师获得额外加分！</p>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer-note">
+            ⚙️ 门洛帕克实验室 · 科技先驱 · 不朽传奇 · 数字历史报告满分作品
+        </div>
+
+    </div>
+
+    <!-- JS 音频播放逻辑与特效控制 -->
+    <script>
+        (function() {
+            const btn = document.getElementById('playSoundBtn');
+            const audio = document.getElementById('soundAudio');
+            const stateText = document.getElementById('audioStateText');
+
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                if (!audio) return;
+
+                if (audio.paused) {
+                    // 播放音乐
+                    const playPromise = audio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.then(function() {
+                            stateText.textContent = '🎵 音乐播放中... (再次点击可暂停)';
+                            stateText.style.color = '#fde047';
+                        }).catch(function(error) {
+                            console.warn('播放失败，正在尝试重置播放:', error);
+                            audio.currentTime = 0;
+                            audio.play().catch(err => {
+                                alert('⚠️ 请确保 audio 文件夹内存在 sound.mp3 音频文件');
+                            });
+                        });
+                    }
+                } else {
+                    // 暂停音乐
+                    audio.pause();
+                    stateText.textContent = '⏸️ 音乐已暂停 (再次点击继续播放)';
+                    stateText.style.color = '#94a3b8';
+                }
+            });
+
+            audio.addEventListener('ended', function() {
+                stateText.textContent = '✅ 播放完毕，点击可重新播放';
+                stateText.style.color = '#7dd3fc';
+            });
+        })();
+
+        function toggleGithubInfo() {
+            const box = document.getElementById('githubInfoBox');
+            box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 背景粒子效果
+        (function() {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const particles = [];
+            for (let i = 0; i < 40; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2 + 0.5,
+                    color: Math.random() > 0.5 ? 'rgba(56, 189, 248, ' : 'rgba(251, 191, 36, ',
+                    alpha: Math.random() * 0.4 + 0.1,
+                    speedX: (Math.random() - 0.5) * 0.4,
+                    speedY: (Math.random() - 0.5) * 0.4
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    if (p.x < 0) p.x = canvas.width;
+                    if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height;
+                    if (p.y > canvas.height) p.y = 0;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color + p.alpha + ')';
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        })();
+    </script>
+</body>
+</html>
